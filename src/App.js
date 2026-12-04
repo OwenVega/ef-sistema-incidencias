@@ -59,12 +59,25 @@ const sampleIncidents = [
   },
 ];
 
+const isValidIncident = (incident) =>
+  incident !== null &&
+  typeof incident === 'object' &&
+  !Array.isArray(incident) &&
+  ['id', 'title', 'description', 'category', 'priority', 'status', 'reporter', 'location', 'createdAt']
+    .every((field) => typeof incident[field] === 'string') &&
+  categories.includes(incident.category) &&
+  priorities.includes(incident.priority) &&
+  statuses.includes(incident.status) &&
+  !Number.isNaN(Date.parse(incident.createdAt));
+
 const getStoredIncidents = () => {
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY);
     if (!stored) return { incidents: sampleIncidents, error: '' };
     const incidents = JSON.parse(stored);
-    if (!Array.isArray(incidents)) throw new Error('El formato guardado no es válido.');
+    if (!Array.isArray(incidents) || !incidents.every(isValidIncident)) {
+      throw new Error('El formato guardado no es válido.');
+    }
     return { incidents, error: '' };
   } catch {
     return {
@@ -100,7 +113,6 @@ function App() {
   useEffect(() => {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(incidents));
-      setStorageError('');
     } catch {
       setStorageError('No se pudieron guardar los cambios en este navegador.');
     }

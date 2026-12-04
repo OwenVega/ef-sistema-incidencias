@@ -13,6 +13,16 @@ test('shows incident overview and seeded reports', () => {
   expect(screen.getByRole('combobox', { name: 'Cambiar estado de INC-1042' })).toHaveValue('En progreso');
 });
 
+test('falls back to sample reports when stored incident data is malformed', () => {
+  window.localStorage.setItem('mesa-incidencias', JSON.stringify([{ id: 'INC-1' }]));
+
+  render(<App />);
+
+  expect(screen.getByText('No se pudieron leer los datos guardados. Se muestran datos de ejemplo.')).toBeInTheDocument();
+  expect(screen.getByText('No se puede acceder al sistema de ventas')).toBeInTheDocument();
+  expect(screen.queryByText('INC-1')).not.toBeInTheDocument();
+});
+
 test('registers a report, filters it, and updates its status', () => {
   render(<App />);
   fireEvent.click(screen.getByRole('button', { name: /reportar incidencia/i }));
