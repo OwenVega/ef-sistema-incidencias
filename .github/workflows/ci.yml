@@ -80,27 +80,36 @@ jobs:
           repository: "OwenVega/ef-sistema-incidencias-web-testing_v2"
           token: ${{ secrets.MI_GITHUB_TOKEN_REPOS }}
 
+      - name: Checkout application
+        uses: actions/checkout@v4
+        with:
+          repository: "OwenVega/ef-sistema-incidencias"
+          ref: ${{ github.sha }}
+          path: app
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 18.x
 
+      - name: Install application dependencies
+        run: npm ci --prefix app
+
       - name: Force Install Cypress Module
         run: npm install cypress --save-dev
-
-      - name: Debug URL
-        run: echo "La URL recibida de Vercel es ${{ needs.deploy.outputs.vercel_url }}"
 
       - name: Run Cypress Tests
         uses: cypress-io/github-action@v6
         env:
-          CYPRESS_BASE_URL: ${{ needs.deploy.outputs.vercel_url }}
+          CYPRESS_BASE_URL: http://localhost:3000
           CYPRESS_SCREENSHOT_ON_RUN_FAILURE: false
           CYPRESS_VIDEO: false
           ELECTRON_DISABLE_GPU: 1
           DISABLE_X1IR_WORKAROUNDS: true
         with:
           install: false
+          start: cd app && npm start
+          wait-on: http://localhost:3000
           component: false
           record: false
           publish-summary: true
